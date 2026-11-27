@@ -10,7 +10,16 @@
 // Outside the grader, MAKEFUN_OUTPUT_DIR stands in for /output:
 //   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 
-import { cpSync, existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import {
+  chmodSync,
+  cpSync,
+  existsSync,
+  lstatSync,
+  mkdirSync,
+  readdirSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildDossier } from "./vendor/makefun-frontend.ts";
@@ -18,10 +27,46 @@ import { buildDossier } from "./vendor/makefun-frontend.ts";
 const repoRoot = fileURLToPath(new URL(".", import.meta.url));
 const outDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
 
-// Start from a clean output directory so a stale file from an earlier run
-// can never leak into the submission.
-rmSync(outDir, { recursive: true, force: true });
-mkdirSync(outDir, { recursive: true });
+// Empty the output directory's contents instead of deleting the directory
+// itself: in the grader /output is a writable mount whose parent directory
+// is not writable by the sandbox user (65534), so removing /output and
+// recreating it fails with EACCES. Emptying its contents needs write
+// access only inside /output, which the grader grants.
+function emptyDir(dir: string): void {
+  mkdirSync(dir, { recursive: true });
+  for (const entry of readdirSync(dir)) {
+    removeTree(join(dir, entry));
+  }
+}
+
+// Remove one entry, making read-only trees writable first: cpSync copies
+// the source modes, so a read-only repo leaves read-only copies in the
+// output that a plain recursive rm cannot delete on the second run.
+function removeTree(path: string): void {
+  const stat = lstatSync(path);
+  if (stat.isDirectory()) {
+    // Best effort: a stale entry owned by someone else cannot be
+    // chmodded, but deleting it only needs write access on its parent,
+    // so a failed chmod must not stop the removal.
+    try {
+      chmodSync(path, 0o700);
+    } catch {
+      // Fall through to rmSync below.
+    }
+    for (const entry of readdirSync(path)) {
+      removeTree(join(path, entry));
+    }
+  } else if (!stat.isSymbolicLink()) {
+    try {
+      chmodSync(path, 0o600);
+    } catch {
+      // Fall through to rmSync below.
+    }
+  }
+  rmSync(path, { recursive: true, force: true });
+}
+
+emptyDir(outDir);
 
 cpSync(join(repoRoot, "app"), join(outDir, "app"), { recursive: true });
 mkdirSync(join(outDir, "screenshots"), { recursive: true });
