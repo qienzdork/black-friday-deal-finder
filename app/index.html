@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DealHound — Real Black Friday Deals 2026</title>
+<meta name="description" content="35 real Black Friday and Cyber Monday deals, each checked live on Nov 27, 2026, with sale price, usual price, discount and an honest verdict.">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <h1>Deal<span class="hound">Hound</span></h1>
+      <p class="tagline">Real Black Friday deals, checked live — no inflated “was” prices.</p>
+      <span class="live-badge">Black Friday · Nov 27, 2026</span>
+    </div>
+    <div class="stats" aria-label="Deal summary">
+      <div class="stat"><b id="stat-deals">–</b><span>deals checked today</span></div>
+      <div class="stat"><b id="stat-saved">–</b><span>total savings if you bought one of each</span></div>
+      <div class="stat"><b id="stat-lows">–</b><span>new lowest prices</span></div>
+      <div class="stat"><b id="stat-stores">–</b><span>stores covered</span></div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <section class="controls" aria-label="Find deals">
+    <div class="search-row">
+      <input id="search" type="search" placeholder="Search deals — try “headphones”, “TV”, “Lego”…" autocomplete="off">
+      <select id="store-filter" aria-label="Filter by store"></select>
+      <select id="discount-filter" aria-label="Filter by discount"></select>
+      <select id="sort-select" aria-label="Sort deals"></select>
+    </div>
+    <div class="pills" id="category-pills" role="group" aria-label="Filter by category"></div>
+    <div class="filter-row">
+      <label class="check"><input type="checkbox" id="new-lows-only"> New lowest prices only</label>
+      <button type="button" id="clear-filters">Clear all filters</button>
+    </div>
+  </section>
+
+  <p id="result-count" role="status">Loading deals…</p>
+
+  <section class="deal-grid" id="deal-grid" aria-label="Deals"></section>
+
+  <div id="empty-state" hidden>
+    <h2>No deals match those filters</h2>
+    <p>Try a different search word, a lower discount band, or clear the filters.</p>
+  </div>
+
+  <footer>
+    <h2>How these deals were checked</h2>
+    <p id="checked-note"></p>
+    <p>Each card shows the store, the sale price, the store's own usual price, the discount worked out from those two prices, and a verdict: <strong>New low</strong> means the lowest price seen this season, <strong>Strong price</strong> means a genuine cut worth buying, and <strong>Routine sale</strong> means a real discount, but a small one. Store links open the product at that store; prices can change, so the store page is the final word.</p>
+    <p>DealHound is an independent deal finder. It is not affiliated with Amazon, Best Buy, Walmart, Target, or PlayStation.</p>
+  </footer>
+</main>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>
